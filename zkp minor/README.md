@@ -1,6 +1,6 @@
 # ZkVeritas - Privacy-Preserving Synthetic Healthcare Data Verification
 
-Complete working system with clean UI and all features ready to use.
+Complete working system with clean UI and all features ready to use
 
 ## Features
 
