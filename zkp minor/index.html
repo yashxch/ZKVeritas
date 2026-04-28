@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZkVeritas - Privacy-Preserving Synthetic Healthcare Data Verification</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8f2ff 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #1a1a1a;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(147, 197, 253, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(196, 181, 253, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(167, 243, 208, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .header {
+            text-align: center;
+            color: #1a1a1a;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 20px;
+            font-weight: 400;
+            color: #6b7280;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+        }
+
+        .upload-zone {
+            border: 2px dashed #c4b5fd;
+            border-radius: 20px;
+            padding: 60px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(139, 92, 246, 0.05), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+            opacity: 0;
+        }
+
+        .upload-zone:hover {
+            border-color: #8b5cf6;
+            background: rgba(255, 255, 255, 0.9);
+            transform: scale(1.02);
+        }
+
+        .upload-zone:hover::before {
+            opacity: 1;
+        }
+
+        .upload-zone.dragging {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            transform: scale(1.05);
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        .upload-zone h3 {
+            font-size: 28px;
+            margin-bottom: 12px;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .upload-zone p {
+            color: #6b7280;
+            margin-bottom: 24px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin: 30px 0;
+        }
+
+        .data-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .data-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .data-card h3 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #8b5cf6;
+            font-weight: 700;
+        }
+
+        .progress-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 24px;
+            margin: 24px 0;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .progress-header h3 {
+            font-size: 20px;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .progress-percentage {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .progress-bar-container {
+            background: rgba(0, 0, 0, 0.05);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6 0%, #a855f7 100%);
+            transition: width 0.5s ease;
+            border-radius: 6px;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+
+        .progress-message {
+            color: #6b7280;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 24px;
+            margin: 16px 0;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-card.valid {
+            border-left: 4px solid #10b981;
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .result-card.invalid {
+            border-left: 4px solid #ef4444;
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .result-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .result-status.valid {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .result-status.invalid {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .result-description {
+            color: #6b7280;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .result-details {
+            color: #1a1a1a;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .result-details strong {
+            color: #1a1a1a;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+            color: white;
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            margin: 30px 0;
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .summary-card h3 {
+            font-size: 28px;
+            margin-bottom: 24px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .summary-stat {
+            text-align: center;
+        }
+
+        .summary-stat-value {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .summary-stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .test-section {
+            background: rgba(255, 249, 196, 0.8);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(245, 158, 11, 0.3);
+            border-radius: 20px;
+            padding: 32px;
+            margin: 30px 0;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.1);
+        }
+
+        .test-section h3 {
+            color: #92400e;
+            margin-bottom: 16px;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .test-section p {
+            color: #92400e;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin: 16px 0;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #991b1b;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-top: 4px solid #8b5cf6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 30px 0 20px 0;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(139, 92, 246, 0.1);
+            animation: float 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .shape-1 {
+            width: 80px;
+            height: 80px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 60px;
+            height: 60px;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape-3 {
+            width: 100px;
+            height: 100px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 36px;
+            }
+            .header p {
+                font-size: 18px;
+            }
+            .card {
+                padding: 24px;
+            }
+            .upload-zone {
+                padding: 40px;
+            }
+            .summary-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const API_URL = 'http://localhost:5000';
+
+        function App() {
+            const [file, setFile] = useState(null);
+            const [realData, setRealData] = useState(null);
+            const [syntheticData, setSyntheticData] = useState(null);
+            const [progress, setProgress] = useState(0);
+            const [status, setStatus] = useState('idle');
+            const [message, setMessage] = useState('');
+            const [verificationResults, setVerificationResults] = useState(null);
+            const [wrongDatasetResults, setWrongDatasetResults] = useState(null);
+            const [dragging, setDragging] = useState(false);
+            
+            const fileInputRef = useRef(null);
+            const wrongFileInputRef = useRef(null);
+
+            // Poll progress
+            useEffect(() => {
+                if (['training', 'generating', 'verifying'].includes(status)) {
+                    const interval = setInterval(async () => {
+                        try {
+                            const response = await fetch(`${API_URL}/api/progress`);
+                            const data = await response.json();
+                            setProgress(data.progress);
+                            setMessage(data.message);
+                            if (data.status !== status) {
+                                setStatus(data.status);
+                            }
+                        } catch (error) {
+                            console.error('Progress poll error:', error);
+                        }
+                    }, 500);
+                    return () => clearInterval(interval);
+                }
+            }, [status]);
+
+            const handleDragOver = (e) => {
+                e.preventDefault();
+                setDragging(true);
+            };
+
+            const handleDragLeave = () => {
+                setDragging(false);
+            };
+
+            const handleDrop = (e) => {
+                e.preventDefault();
+                setDragging(false);
+                const droppedFile = e.dataTransfer.files[0];
+                if (droppedFile && droppedFile.name.endsWith('.csv')) {
+                    handleFileUpload(droppedFile);
+                }
+            };
+
+            const handleFileSelect = (e) => {
+                const selectedFile = e.target.files[0];
+                if (selectedFile) {
+                    handleFileUpload(selectedFile);
+                }
+            };
+
+            const handleFileUpload = async (selectedFile) => {
+                setFile(selectedFile);
+                setStatus('uploading');
+                setMessage('Uploading file...');
+
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                try {
+                    const response = await fetch(`${API_URL}/api/upload`, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        setRealData(data.data);
+                        setStatus('uploaded');
+                        setMessage('File uploaded successfully!');
+                    } else {
+                        setStatus('error');
+                        setMessage(data.error || 'Upload failed');
+                        alert(data.error || 'Upload failed');
+                    }
+                } catch (error) {
+                    setStatus('error');
+                    setMessage('Upload failed: ' + error.message);
+                    alert('Upload failed: ' + error.message);
+                }
+            };
+
+            const handleGenerateSynthetic = async () => {
+                setStatus('training');
+                setProgress(0);
+                setMessage('Starting generation...');
+
+                try {
+                    const response = await fetch(`${API_URL}/api/generate`, {
+                        method: 'POST'
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        setSyntheticData(data.data);
+                        setStatus('generated');
+                        setMessage('Synthetic data generated successfully!');
+                    } else {
+                        setStatus('error');
+                        setMessage(data.error || 'Generation failed');
+                        alert(data.error || 'Generation failed');
+                    }
+                } catch (error) {
+                    setStatus('error');
+                    setMessage('Generation failed: ' + error.message);
+                    alert('Generation failed: ' + error.message);
+                }
+            };
+
+            const handleVerify = async () => {
+                setStatus('verifying');
+                setProgress(0);
+                setMessage('Running ZKP verification...');
+
+                try {
+                    const response = await fetch(`${API_URL}/api/verify`, {
+                        method: 'POST'
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        setVerificationResults(data);
+                        setStatus('verified');
+                        setMessage('Verification complete!');
+                    } else {
+                        setStatus('error');
+                        setMessage(data.error || 'Verification failed');
+                        alert(data.error || 'Verification failed');
+                    }
+                } catch (error) {
+                    setStatus('error');
+                    setMessage('Verification failed: ' + error.message);
+                    alert('Verification failed: ' + error.message);
+                }
+            };
+
+            const handleVerifyWrong = async (e) => {
+                const wrongFile = e.target.files[0];
+                if (!wrongFile) return;
+
+                setMessage('Verifying wrong dataset...');
+
+                const formData = new FormData();
+                formData.append('file', wrongFile);
+
+                try {
+                    const response = await fetch(`${API_URL}/api/verify-wrong`, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        setWrongDatasetResults(data);
+                        setMessage('Wrong dataset verification complete!');
+                    } else {
+                        setMessage(data.error || 'Verification failed');
+                        alert(data.error || 'Verification failed');
+                    }
+                } catch (error) {
+                    setMessage('Wrong dataset verification failed: ' + error.message);
+                    alert('Wrong dataset verification failed: ' + error.message);
+                }
+            };
+
+            const handleReset = async () => {
+                if (!confirm('Are you sure you want to reset and start over?')) return;
+                
+                await fetch(`${API_URL}/api/reset`, { method: 'POST' });
+                setFile(null);
+                setRealData(null);
+                setSyntheticData(null);
+                setProgress(0);
+                setStatus('idle');
+                setMessage('');
+                setVerificationResults(null);
+                setWrongDatasetResults(null);
+            };
+
+            const handleDownload = (type) => {
+                window.open(`${API_URL}/api/download/${type}`, '_blank');
+            };
+
+            return (
+                <div className="container">
+                    <div className="floating-shape shape-1"></div>
+                    <div className="floating-shape shape-2"></div>
+                    <div className="floating-shape shape-3"></div>
+                    <div className="header">
+                        <h1>ZkVeritas</h1>
+                        <p>Privacy-Preserving Synthetic Healthcare Data Verification</p>
+                    </div>
+
+                    {/* Upload Section */}
+                    {!realData && (
+                        <div className="card">
+                            <div 
+                                className={`upload-zone ${dragging ? 'dragging' : ''}`}
+                                onDragOver={handleDragOver}
+                                onDragLeave={handleDragLeave}
+                                onDrop={handleDrop}
+                                onClick={() => fileInputRef.current.click()}
+                            >
+                                <div className="upload-icon">📁</div>
+                                <h3>Upload Your Medical Dataset</h3>
+                                <p>Drag and drop your CSV file here, or click to browse</p>
+                                <button className="btn">Choose File</button>
+                                <input 
+                                    ref={fileInputRef}
+                                    type="file" 
+                                    className="file-input"
+                                    accept=".csv"
+                                    onChange={handleFileSelect}
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Main Content */}
+                    {realData && (
+                        <>
+                            {/* Data Overview */}
+                            <div className="card">
+                                <h2 className="section-title">📊 Data Overview</h2>
+                                <div className="grid">
+                                    <div className="data-card">
+                                        <h3>
+                                            Real Dataset
+                                            <span className="badge">Original</span>
+                                        </h3>
+                                        <div className="stat-row">
+                                            <span className="stat-label">Filename</span>
+                                            <span className="stat-value">{realData.filename}</span>
+                                        </div>
+                                        <div className="stat-row">
+                                            <span className="stat-label">Samples</span>
+                                            <span className="stat-value">{realData.n_samples}</span>
+                                        </div>
+                                        <div className="stat-row">
+                                            <span className="stat-label">Features</span>
+                                            <span className="stat-value">{realData.n_features}</span>
+                                        </div>
+                                        {realData.dropped_rows > 0 && (
+                                            <div className="stat-row">
+                                                <span className="stat-label">Rows Cleaned</span>
+                                                <span className="stat-value">{realData.dropped_rows}</span>
+                                            </div>
+                                        )}
+                                        <button className="btn btn-small" style={{marginTop: '16px', width: '100%'}} onClick={() => handleDownload('real')}>
+                                            Download Real Data
+                                        </button>
+                                    </div>
+
+                                    {syntheticData && (
+                                        <div className="data-card">
+                                            <h3>
+                                                Synthetic Dataset
+                                                <span className="badge">Generated</span>
+                                            </h3>
+                                            <div className="stat-row">
+                                                <span className="stat-label">Samples</span>
+                                                <span className="stat-value">{syntheticData.n_samples}</span>
+                                            </div>
+                                            <div className="stat-row">
+                                                <span className="stat-label">Features</span>
+                                                <span className="stat-value">{syntheticData.columns.length}</span>
+                                            </div>
+                                            <div className="stat-row">
+                                                <span className="stat-label">Generation Seed</span>
+                                                <span className="stat-value">42</span>
+                                            </div>
+                                            <button className="btn btn-small" style={{marginTop: '16px', width: '100%'}} onClick={() => handleDownload('synthetic')}>
+                                                Download Synthetic Data
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Progress */}
+                            {(['training', 'generating', 'verifying'].includes(status)) && (
+                                <div className="card">
+                                    <div className="progress-card">
+                                        <div className="progress-header">
+                                            <h3>⚙️ Processing</h3>
+                                            <span className="progress-percentage">{progress}%</span>
+                                        </div>
+                                        <div className="progress-bar-container">
+                                            <div className="progress-bar" style={{ width: `${progress}%` }}></div>
+                                        </div>
+                                        <div className="progress-message">{message}</div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Comparison Table */}
+                            {syntheticData && (
+                                <div className="card">
+                                    <h2 className="section-title">📈 Statistical Comparison</h2>
+                                    <table className="comparison-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Feature</th>
+                                                <th>Real Mean</th>
+                                                <th>Synthetic Mean</th>
+                                                <th>Difference %</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {Object.keys(realData.statistics).slice(0, 8).map(feature => {
+                                                const realMean = realData.statistics[feature].mean;
+                                                const synMean = syntheticData.statistics[feature].mean;
+                                                const diff = ((Math.abs(realMean - synMean) / Math.abs(realMean)) * 100).toFixed(2);
+                                                return (
+                                                    <tr key={feature}>
+                                                        <td><strong>{feature}</strong></td>
+                                                        <td>{realMean.toFixed(4)}</td>
+                                                        <td>{synMean.toFixed(4)}</td>
+                                                        <td style={{color: diff < 10 ? '#28a745' : diff < 20 ? '#ffc107' : '#dc3545'}}>
+                                                            {diff}%
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+
+                            {/* Verification Results */}
+                            {verificationResults && (
+                                <div className="card">
+                                    <h2 className="section-title">🔐 Zero-Knowledge Proof Results</h2>
+                                    
+                                    {verificationResults.results.map((result, index) => (
+                                        <div key={index} className={`result-card ${result.status.toLowerCase()}`}>
+                                            <div className="result-header">
+                                                <div className="result-title">
+                                                    Challenge {index + 1}: {result.challenge}
+                                                </div>
+                                                <div className={`result-status ${result.status.toLowerCase()}`}>
+                                                    {result.status}
+                                                </div>
+                                            </div>
+                                            <div className="result-description">
+                                                {result.description}
+                                            </div>
+                                            <div className="result-details">
+                                                {result.challenge === 'Statistical Similarity' && (
+                                                    <>
+                                                        <p><strong>Average Difference:</strong> {(result.result.avg_difference * 100).toFixed(2)}%</p>
+                                                        <p><strong>Threshold:</strong> {(result.result.threshold * 100).toFixed(2)}%</p>
+                                                        <p><strong>Verdict:</strong> {result.result.valid ? 'Synthetic data matches real data statistically ✓' : 'Synthetic data differs from real data ✗'}</p>
+                                                    </>
+                                                )}
+                                                {result.challenge === 'Data Independence' && (
+                                                    <>
+                                                        <p><strong>Independence Ratio:</strong> {(result.result.independence_ratio * 100).toFixed(2)}%</p>
+                                                        <p><strong>Exact Matches:</strong> {result.result.exact_matches} out of {result.result.total_synthetic}</p>
+                                                        <p><strong>Verdict:</strong> {result.result.valid ? 'Synthetic records are unique ✓' : 'Too many duplicates found ✗'}</p>
+                                                    </>
+                                                )}
+                                                {result.challenge === 'Cryptographic Fingerprints' && (
+                                                    <>
+                                                        <p><strong>Real Fingerprint:</strong> {result.result.real_fingerprint.substring(0, 40)}...</p>
+                                                        <p><strong>Synthetic Fingerprint:</strong> {result.result.synthetic_fingerprint.substring(0, 40)}...</p>
+                                                        <p><strong>Verdict:</strong> {result.result.different ? 'Datasets have different signatures ✓' : 'Datasets have same signature ✗'}</p>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))}
+
+                                    <div className="summary-card">
+                                        <h3>✅ Verification Summary</h3>
+                                        <div className="summary-grid">
+                                            <div className="summary-stat">
+                                                <div className="summary-stat-value">{verificationResults.summary.total_challenges}</div>
+                                                <div className="summary-stat-label">Total Challenges</div>
+                                            </div>
+                                            <div className="summary-stat">
+                                                <div className="summary-stat-value">{verificationResults.summary.valid_proofs}</div>
+                                                <div className="summary-stat-label">Valid Proofs</div>
+                                            </div>
+                                            <div className="summary-stat">
+                                                <div className="summary-stat-value">{(verificationResults.summary.success_rate * 100).toFixed(0)}%</div>
+                                                <div className="summary-stat-label">Success Rate</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Wrong Dataset Test */}
+                            {verificationResults && (
+                                <div className="test-section">
+                                    <h3>🧪 Test with Different Dataset</h3>
+                                    <p>
+                                        Upload a different CSV file to prove the system correctly rejects data that wasn't generated from the original dataset.
+                                        This demonstrates the ZKP system can detect fraudulent or unrelated synthetic data.
+                                    </p>
+                                    <button 
+                                        className="btn"
+                                        onClick={() => wrongFileInputRef.current.click()}
+                                    >
+                                        Upload Different Dataset
+                                    </button>
+                                    <input 
+                                        ref={wrongFileInputRef}
+                                        type="file" 
+                                        className="file-input"
+                                        accept=".csv"
+                                        onChange={handleVerifyWrong}
+                                    />
+
+                                    {wrongDatasetResults && (
+                                        <>
+                                            <div className={`alert ${wrongDatasetResults.summary.success_rate < 0.5 ? 'alert-success' : 'alert-danger'}`}>
+                                                <strong>
+                                                    {wrongDatasetResults.summary.success_rate < 0.5 
+                                                        ? '✅ System Correctly Rejected Different Dataset!' 
+                                                        : '⚠️ Warning: Datasets appear similar'}
+                                                </strong>
+                                            </div>
+                                            <div style={{background: 'white', padding: '20px', borderRadius: '12px', marginTop: '16px'}}>
+                                                <p><strong>Valid Proofs:</strong> {wrongDatasetResults.summary.valid_proofs} / {wrongDatasetResults.summary.total_challenges}</p>
+                                                <p><strong>Success Rate:</strong> {(wrongDatasetResults.summary.success_rate * 100).toFixed(0)}%</p>
+                                                <p style={{marginTop: '12px', color: '#666'}}>
+                                                    {wrongDatasetResults.summary.message}
+                                                </p>
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Action Buttons */}
+                            <div className="action-buttons">
+                                {!syntheticData && status === 'uploaded' && (
+                                    <button className="btn" onClick={handleGenerateSynthetic}>
+                                        Generate Synthetic Data
+                                    </button>
+                                )}
+                                
+                                {syntheticData && !verificationResults && (
+                                    <button className="btn" onClick={handleVerify}>
+                                        Run ZKP Verification
+                                    </button>
+                                )}
+
+                                <button className="btn btn-secondary" onClick={handleReset}>
+                                    Reset & Upload New Dataset
+                                </button>
+                            </div>
+                        </>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
